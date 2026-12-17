@@ -1,6 +1,7 @@
 package com.lightning.northstar.block.tech.oxygen_sealer;
 
 import com.lightning.northstar.config.NorthstarConfigs;
+import com.lightning.northstar.contraption.rocket.RocketContraption;
 import com.lightning.northstar.world.oxygen.NorthstarOxygen;
 import com.lightning.northstar.world.oxygen.OxygenTrackingSealer;
 import com.lightning.northstar.world.sealer.SealingMode;
@@ -31,6 +32,8 @@ public class MovingOxygenSealer implements NorthstarOxygen.Provider {
     }
 
     void tick(MovementContext context) {
+        if (contraption instanceof RocketContraption)
+            sealer.setExteriorBounds(contraption.bounds);
         sealer.processSeal(context.contraption.getContraptionWorld(), context.localPos, Direction.UP,
                 NorthstarConfigs.server().oxygenSealerMaxContraptionSealed.get());
 

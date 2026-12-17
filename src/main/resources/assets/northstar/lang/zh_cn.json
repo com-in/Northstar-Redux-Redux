@@ -569,6 +569,7 @@
   "northstar.gui.goggles.large_fan.not_enough_blades": "扇叶不足",
   "northstar.gui.goggles.oxygen_filler": "氧气填充机状态：",
   "northstar.gui.goggles.oxygen_filler.not_oxygen_tank": "无法存储氧气",
+  "northstar.gui.goggles.sealer.open_to_space": "\u8231\u5185\u4e0e\u5916\u754c\u76f8\u901a",
   "northstar.gui.goggles.sealer.outlet_blocked": "出气口堵塞",
   "northstar.gui.goggles.sealer.area_too_big": "空间太大或未密封！",
   "northstar.gui.goggles.sealer.blocks_filled": "已填充方块：",

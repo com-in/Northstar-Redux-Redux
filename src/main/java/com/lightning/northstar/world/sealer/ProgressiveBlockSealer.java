@@ -21,6 +21,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,6 +51,9 @@ public class ProgressiveBlockSealer {
     private final LongList updatedBlocks = new LongArrayList();
     private boolean hasLeak;
     private boolean outletBlocked;
+    @Nullable private AABB exteriorBounds;
+    private boolean reachedExterior;
+    private boolean lastSealOpen;
     private int extraVolume;
 
     private int checkCooldown;
@@ -83,6 +87,7 @@ public class ProgressiveBlockSealer {
         bounds.neg();
         updatedBlocks.clear();
 
+        reachedExterior = false;
         extraCheckedPerTick = 0;
         extraCheckedVolume = 0;
 
@@ -134,6 +139,12 @@ public class ProgressiveBlockSealer {
         while (!queue.isEmpty() && checked++ < maximumChecked && visited.size() <= maximumSealed) {
             long parent = queue.dequeueLong();
             tempPos1.set(parent);
+            // Only a traversable path out of the local hull proves a leak; an interior void alone does not.
+            if (exteriorBounds != null && !exteriorBounds.contains(tempPos1.getX() + 0.5, tempPos1.getY() + 0.5, tempPos1.getZ() + 0.5)) {
+                reachedExterior = true;
+                lastChecked = parent;
+                break;
+            }
 
             for (Direction direction : Iterate.directions) {
                 tempPos2.setWithOffset(tempPos1, direction);
@@ -173,7 +184,7 @@ public class ProgressiveBlockSealer {
         profiler.incrementCounter("blocks", checked);
 
         // Every queued block is already in visited. At exact capacity the frontier still needs checking.
-        if (!queue.isEmpty() && visited.size() <= maximumSealed) {
+        if (!reachedExterior && !queue.isEmpty() && visited.size() <= maximumSealed) {
             profiler.pop();
             return false;
         }
@@ -187,7 +198,8 @@ public class ProgressiveBlockSealer {
     protected void onSealComplete(int maximumSealed, long lastChecked) {
         if (!visited.isEmpty())
             outletBlocked = false;
-        hasLeak = !queue.isEmpty() || visited.size() > maximumSealed;
+        lastSealOpen = reachedExterior;
+        hasLeak = lastSealOpen || !queue.isEmpty() || visited.size() > maximumSealed;
         leakPath.clear();
         if (hasLeak) {
             while (lastChecked != START_MARKER) {
@@ -365,6 +377,14 @@ public class ProgressiveBlockSealer {
 
     public LongList getUpdatedBlocks() {
         return updatedBlocks;
+    }
+
+    public void setExteriorBounds(@Nullable AABB localBounds) {
+        exteriorBounds = localBounds;
+    }
+
+    public boolean reachedExterior() {
+        return lastSealOpen;
     }
 
     public boolean isOutletBlocked() {

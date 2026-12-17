@@ -84,7 +84,7 @@ public class OxygenSealerScreen extends AbstractSimiScreen {
                 !sealer.sealer.hasLeak() && sealer.sealer.getSealedBlockCount() == 0 ?
                 Component.translatable("northstar.gui.goggles.sealer.sealing").withStyle(ChatFormatting.GOLD) :
                 sealer.sealer.hasLeak() ?
-                Component.translatable("northstar.gui.goggles.sealer.area_too_big").withStyle(ChatFormatting.RED) :
+                Component.translatable(sealer.sealer.reachedExterior() ? "northstar.gui.goggles.sealer.open_to_space" : "northstar.gui.goggles.sealer.area_too_big").withStyle(ChatFormatting.RED) :
                 Component.translatable("northstar.generic.status").append(sealer.active ?
                         Component.translatable("northstar.gui.oxygen_sealer.sealed").withStyle(ChatFormatting.GREEN) :
                         Component.translatable("northstar.gui.oxygen_sealer.no_oxygen").withStyle(ChatFormatting.GOLD));
