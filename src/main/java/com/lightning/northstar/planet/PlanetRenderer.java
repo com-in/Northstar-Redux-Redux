@@ -171,7 +171,7 @@ public class PlanetRenderer {
         if (!texture.isEmpty()) {
             OculusCompat.$.pushRenderPhase(OculusPhase.SKY);
 
-            int brightness = (int) (255 * (1 - level.getSkyDarken(partialTick)));
+            int brightness = (int) (255 * level.getSkyDarken(partialTick));
             int alpha = dimension.isOrbit() ? 255 : (int) (255 * atmosphereBlend);
 
             float atmosphereStart = level.getMaxBuildHeight() + NorthstarConfigs.server().atmosphereBaseHeight.get();
