@@ -95,7 +95,7 @@ public class NorthstarTagGen {
         tags.tag(NorthstarBlockTags.BASE_STONE_VENUS)
                 .add(Blocks.TUFF);
 
-        tags.tag(NorthstarBlockTags.BLOCKS_AIR)
+        tags.tag(NorthstarBlockTags.CONNECTED_PANE_SEALS)
                 .add(Blocks.GLASS_PANE,
                         Blocks.WHITE_STAINED_GLASS_PANE,
                         Blocks.LIGHT_GRAY_STAINED_GLASS_PANE,
@@ -112,7 +112,9 @@ public class NorthstarTagGen {
                         Blocks.BLUE_STAINED_GLASS_PANE,
                         Blocks.PURPLE_STAINED_GLASS_PANE,
                         Blocks.MAGENTA_STAINED_GLASS_PANE,
-                        Blocks.PINK_STAINED_GLASS_PANE)
+                        Blocks.PINK_STAINED_GLASS_PANE);
+
+        tags.tag(NorthstarBlockTags.BLOCKS_AIR)
                 .add(BlockTags.WALLS)
                 .add(Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.SMOKER)
                 .opt(CDGBlocks.HUGE_DIESEL_ENGINE.get())

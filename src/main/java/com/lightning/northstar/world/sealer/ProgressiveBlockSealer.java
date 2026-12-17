@@ -20,7 +20,9 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -257,7 +259,18 @@ public class ProgressiveBlockSealer {
             return sealable.northstar$isFaceSealed(level, pos, state, direction, source, mode);
         if (source && NorthstarBlockTags.BLOCKS_AIR.matches(state))
             return true;
-        return Block.isFaceFull(state.getShape(level, pos), direction) && !NorthstarBlockTags.AIR_PASSES_THROUGH.matches(state);
+        if (NorthstarBlockTags.AIR_PASSES_THROUGH.matches(state))
+            return false;
+        if (state.getBlock() instanceof IronBarsBlock && NorthstarBlockTags.CONNECTED_PANE_SEALS.matches(state)) {
+            boolean north = state.getValue(BlockStateProperties.NORTH), south = state.getValue(BlockStateProperties.SOUTH);
+            boolean west = state.getValue(BlockStateProperties.WEST), east = state.getValue(BlockStateProperties.EAST);
+            if (north && south && !east && !west) return direction.getAxis() == Direction.Axis.X;
+            if (east && west && !north && !south) return direction.getAxis() == Direction.Axis.Z;
+            // A post or a single arm cannot divide the cell. Keep junctions conservative: the
+            // block-granular graph cannot represent the disconnected air pockets inside one pane.
+            return source && ((north || south) && (east || west));
+        }
+        return Block.isFaceFull(state.getShape(level, pos), direction);
     }
 
     public void renderLeakPath(Level level) {
