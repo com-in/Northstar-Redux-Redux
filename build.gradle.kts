@@ -23,6 +23,11 @@ val generatedResources = file("src/generated")
 sourceSets {
     main {
         resources.srcDir(generatedResources)
+        // Opt-in: regression fixtures are never shipped in a normal build.
+        if (providers.gradleProperty("sealingGameTests").isPresent) {
+            java.srcDir("src/gameTest/java")
+            resources.srcDir("src/gameTest/resources")
+        }
 
         blossom.javaSources {
             property("version", version.toString())
@@ -83,6 +88,13 @@ neoForge {
                 "--output", generatedResources.absolutePath,
                 "--existing", file("src/main/resources").absolutePath
             )
+        }
+        if (providers.gradleProperty("sealingGameTests").isPresent) {
+            create("gameTestServer") {
+                type = "gameTestServer"
+                gameDirectory = file("run-gametest")
+                systemProperty("neoforge.enabledGameTestNamespaces", "northstar")
+            }
         }
         create("server") {
             server()
@@ -195,6 +207,16 @@ tasks.jar {
 }
 
 tasks.processResources {
+    if (providers.gradleProperty("sealingGameTests").isPresent) {
+        // The GameTest bootstrap bakes ONLY the flat preset, ignoring standalone mod level stems.
+        // Extend that preset in the test output only, reusing the actual planet generators.
+        filesMatching("data/minecraft/worldgen/world_preset/flat.json") {
+            val stems = listOf("moon", "mars", "mercury", "venus").associateWith {
+                project.file("src/main/resources/data/northstar/dimension/$it.json").readText()
+            }
+            expand(stems)
+        }
+    }
     val buildProps = project.properties.toMutableMap()
     buildProps["file"] = mapOf("jarVersion" to project.version)
     filesMatching(listOf("META-INF/neoforge.mods.toml")) {
