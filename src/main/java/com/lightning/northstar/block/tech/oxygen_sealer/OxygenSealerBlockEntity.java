@@ -181,7 +181,9 @@ public class OxygenSealerBlockEntity extends KineticBlockEntity implements IHave
         }
         NorthstarLang.addTankTooltip(tooltip, tank.getPrimaryHandler());
 
-        if (!active && sealer.getSealedBlockCount() > 0) {
+        if (speed == 0 || isOverStressed()) {
+            NorthstarLang.translate("gui.oxygen_sealer.not_running").style(ChatFormatting.GOLD).forGoggles(tooltip);
+        } else if (!active && sealer.getSealedBlockCount() > 0) {
             NorthstarLang.translate("gui.oxygen_sealer.no_oxygen")
                     .style(ChatFormatting.RED)
                     .forGoggles(tooltip);

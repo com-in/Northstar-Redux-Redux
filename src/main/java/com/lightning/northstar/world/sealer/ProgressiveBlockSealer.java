@@ -321,7 +321,7 @@ public class ProgressiveBlockSealer {
         if (outletBlocked) {
             NorthstarLang.translate("gui.goggles.sealer.outlet_blocked").style(ChatFormatting.RED).forGoggles(tooltip);
         } else if (hasLeak()) {
-            NorthstarLang.translate("gui.goggles.sealer.area_too_big")
+            NorthstarLang.translate(lastSealOpen ? "gui.goggles.sealer.open_to_space" : "gui.goggles.sealer.capacity_limit")
                     .style(ChatFormatting.DARK_RED)
                     .forGoggles(tooltip);
             NorthstarLang.translate("gui.goggles.sealer.max_sealed")

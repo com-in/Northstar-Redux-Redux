@@ -119,6 +119,8 @@
   "northstar.gui.goggles.large_fan.not_enough_blades": "Not enough blades",
   "northstar.gui.goggles.oxygen_filler": "Oxygen Filler Stats:",
   "northstar.gui.goggles.oxygen_filler.not_oxygen_tank": "Cannot hold oxygen",
+  "northstar.gui.goggles.sealer.capacity_limit": "Search exceeded sealing capacity",
+  "northstar.gui.oxygen_sealer.not_running": "Sealer is not running",
   "northstar.gui.goggles.sealer.open_to_space": "Hull is open to the outside",
   "northstar.gui.goggles.sealer.outlet_blocked": "Outlet blocked",
   "northstar.gui.goggles.sealer.area_too_big": "Area too big or unsealed!",
