@@ -170,7 +170,8 @@ public class ProgressiveBlockSealer {
 
         profiler.incrementCounter("blocks", checked);
 
-        if (!queue.isEmpty() && (visited.size() + queue.size()) < maximumSealed) {
+        // Every queued block is already in visited. At exact capacity the frontier still needs checking.
+        if (!queue.isEmpty() && visited.size() <= maximumSealed) {
             profiler.pop();
             return false;
         }
