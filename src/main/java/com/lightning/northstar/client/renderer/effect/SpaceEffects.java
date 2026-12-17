@@ -122,33 +122,38 @@ public class SpaceEffects extends DimensionSpecialEffects implements NorthstarDi
 
         pose.pushPose();
 
-        Minecraft mc = Minecraft.getInstance();
-        pose.mulPose(Axis.YP.rotationDegrees(-90));
-        pose.mulPose(Axis.XP.rotationDegrees(mc.level.getTimeOfDay(mc.getTimer().getGameTimeDeltaPartialTick(true)) * 360));
+        float[] color = RenderSystem.getShaderColor().clone();
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            pose.mulPose(Axis.YP.rotationDegrees(-90));
+            pose.mulPose(Axis.XP.rotationDegrees(mc.level.getTimeOfDay(mc.getTimer().getGameTimeDeltaPartialTick(true)) * 360));
 
-        FogRenderer.setupNoFog();
-        RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-        RenderSystem.depthMask(false);
+            FogRenderer.setupNoFog();
+            RenderSystem.enableBlend();
+            RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+            RenderSystem.depthMask(false);
 
-        RenderSystem.setShaderColor(1, 1, 1, starBrightness);
-        starBuffer1.bind();
-        starBuffer1.drawWithShader(pose.last().pose(), projectionMatrix, GameRenderer.getPositionShader());
+            RenderSystem.setShaderColor(1, 1, 1, starBrightness);
+            starBuffer1.bind();
+            starBuffer1.drawWithShader(pose.last().pose(), projectionMatrix, GameRenderer.getPositionShader());
 
-        RenderSystem.setShaderColor(1, 1, 1, starBrightness * 2f / 3f);
-        starBuffer2.bind();
-        starBuffer2.drawWithShader(pose.last().pose(), projectionMatrix, GameRenderer.getPositionShader());
+            RenderSystem.setShaderColor(1, 1, 1, starBrightness * 2f / 3f);
+            starBuffer2.bind();
+            starBuffer2.drawWithShader(pose.last().pose(), projectionMatrix, GameRenderer.getPositionShader());
 
-        RenderSystem.setShaderColor(1, 1, 1, starBrightness / 3f);
-        starBuffer3.bind();
-        starBuffer3.drawWithShader(pose.last().pose(), projectionMatrix, GameRenderer.getPositionShader());
-
-        pose.popPose();
-        RenderSystem.depthMask(true);
-        RenderSystem.disableBlend();
-        setupFog.run();
-
-        OculusCompat.$.popRenderPhase();
+            RenderSystem.setShaderColor(1, 1, 1, starBrightness / 3f);
+            starBuffer3.bind();
+            starBuffer3.drawWithShader(pose.last().pose(), projectionMatrix, GameRenderer.getPositionShader());
+        } finally {
+            VertexBuffer.unbind();
+            RenderSystem.setShaderColor(color[0], color[1], color[2], color[3]);
+            pose.popPose();
+            RenderSystem.depthMask(true);
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableBlend();
+            OculusCompat.$.popRenderPhase();
+            setupFog.run();
+        }
     }
 
     private static VertexBuffer createStars(int count, long seed) {

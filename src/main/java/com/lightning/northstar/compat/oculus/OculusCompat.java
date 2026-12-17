@@ -10,7 +10,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
-import java.util.Objects;
 
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
@@ -44,7 +43,6 @@ public interface OculusCompat {
                         return null;
                     }
                 })
-                .filter(Objects::nonNull)
                 .toArray(WorldRenderingPhase[]::new);
 
         private Deque<WorldRenderingPhase> phases = new ArrayDeque<>();
@@ -57,7 +55,8 @@ public interface OculusCompat {
             WorldRenderingPipeline pipeline = Iris.getPipelineManager().getPipelineNullable();
             if (pipeline != null) {
                 phases.push(pipeline.getPhase());
-                pipeline.setPhase(PHASES[phase.ordinal()]);
+                WorldRenderingPhase target = PHASES[phase.ordinal()];
+                if (target != null) pipeline.setPhase(target);
             }
         }
 
