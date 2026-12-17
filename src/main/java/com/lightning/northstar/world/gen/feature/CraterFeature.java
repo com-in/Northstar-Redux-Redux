@@ -8,6 +8,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 public class CraterFeature extends Feature<CraterConfig> {
@@ -28,6 +29,15 @@ public class CraterFeature extends Feature<CraterConfig> {
             return false;
         int k = center.getY() - config.halfHeight().sample(random) - 1;
         int l = config.radius().sample(random);
+        BoundingBox area = FeatureWriteArea.of(level);
+        if (area != null) {
+            if (!area.isInside(center))
+                return false;
+            // The crater disk excludes the outermost radius. Fit a whole disk instead of clipping a straight edge.
+            int clearance = Math.min(Math.min(center.getX() - area.minX(), area.maxX() - center.getX()),
+                    Math.min(center.getZ() - area.minZ(), area.maxZ() - center.getZ()));
+            l = Math.min(l, clearance + 1);
+        }
         BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
         int pp = 0;
         for (int l_old = l; l > l_old / j && j > 0; l = (int) (l / 1.5)) {

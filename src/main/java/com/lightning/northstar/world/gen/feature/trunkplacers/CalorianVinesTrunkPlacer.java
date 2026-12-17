@@ -2,6 +2,8 @@ package com.lightning.northstar.world.gen.feature.trunkplacers;
 
 import com.google.common.collect.Lists;
 import com.lightning.northstar.content.NorthstarBlocks;
+import com.lightning.northstar.world.gen.feature.FeatureWriteArea;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -68,6 +70,14 @@ public class CalorianVinesTrunkPlacer extends TrunkPlacer {
                                                             RandomSource random, int freeTreeHeight, BlockPos pos,
                                                             TreeConfiguration config) {
         List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
+        BoundingBox area = FeatureWriteArea.of(level);
+        if (area != null) {
+            if (!area.isInside(pos)) return list;
+            BiConsumer<BlockPos, BlockState> original = blockSetter;
+            blockSetter = (branchPos, state) -> {
+                if (area.isInside(branchPos)) original.accept(branchPos, state);
+            };
+        }
         placeLog(level, blockSetter, random, pos, config, Direction.UP);
         // 90 + random.nextInt(1, 12)
         // 90 + random.nextInt(1, 12)
@@ -89,6 +99,7 @@ public class CalorianVinesTrunkPlacer extends TrunkPlacer {
         List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
         BlockPos.MutableBlockPos mutable = pos.mutable();
 
+        BoundingBox area = FeatureWriteArea.of(level);
         for (int i = 0; i < freeTreeHeight; i++) {
             if (random.nextFloat() > 0.7 && i != 0) {
                 if (random.nextFloat() < bias) {
@@ -98,6 +109,7 @@ public class CalorianVinesTrunkPlacer extends TrunkPlacer {
                 }
             }
 
+            if (area != null && !area.isInside(mutable)) break;
             if (random.nextFloat() > 0.9 && i != 0) {
                 float newBias = random.nextFloat();
                 while (0.49 > Math.abs(bias - newBias)) {
@@ -149,6 +161,7 @@ public class CalorianVinesTrunkPlacer extends TrunkPlacer {
         List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
         BlockPos.MutableBlockPos mutable = pPos.mutable();
 
+        BoundingBox area = FeatureWriteArea.of(level);
         for (int i = 0; i < pFreeTreeHeight; i++) {
             Direction newDir = dir;
             if (pRandom.nextFloat() > 0.7 && i > 3) {
@@ -158,6 +171,7 @@ public class CalorianVinesTrunkPlacer extends TrunkPlacer {
                     mutable.move(dir.getCounterClockWise());
                 }
             }
+            if (area != null && !area.isInside(mutable)) break;
             int posX = mutable.getX();
             int posY = mutable.getY();
             int posZ = mutable.getZ();
