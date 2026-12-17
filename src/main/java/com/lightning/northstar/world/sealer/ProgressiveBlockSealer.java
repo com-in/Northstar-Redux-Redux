@@ -107,8 +107,12 @@ public class ProgressiveBlockSealer {
             visualizer = NorthstarConfigs.client().debugSealerBounds.get() ? new SealerDebugVisualizer.Client() : SealerDebugVisualizer.NOOP;
         }
 
-        visited.put(tempPos1.asLong(), START_MARKER);
-        queue.enqueue(tempPos1.asLong());
+        long start = tempPos1.asLong();
+        visited.put(start, START_MARKER);
+        queue.enqueue(start);
+        onBlockAdded(level, tempPos1);
+        if (!sealedBlocks.contains(start))
+            updatedBlocks.add(start);
 
         bounds.union(origin);
         bounds.union(tempPos1);
