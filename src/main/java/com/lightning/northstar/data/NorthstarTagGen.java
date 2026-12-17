@@ -26,6 +26,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -211,31 +212,19 @@ public class NorthstarTagGen {
         TagHelper<EntityType<?>, EntityType<?>> tags = new TagHelper<>(provider, EntityType::builtInRegistryHolder, Function.identity());
 
         tags.tag(NorthstarEntityTags.CAN_SURVIVE_COLD)
-                .add(EntityType.SKELETON)
-                .add(EntityType.SKELETON_HORSE)
-                .add(EntityType.SNOW_GOLEM)
-                .add(EntityType.STRAY)
-                .add(EntityType.WITHER)
-                .add(EntityType.WITHER_SKELETON)
-                .add(EntityType.ZOMBIE)
-                .add(EntityType.ZOMBIE_HORSE);
+                .add(EntityTypeTags.UNDEAD)
+                .add(EntityType.SNOW_GOLEM);
 
         tags.tag(NorthstarEntityTags.CAN_SURVIVE_HEAT);
 
         tags.tag(NorthstarEntityTags.DOESNT_REQUIRE_OXYGEN)
+                .add(EntityTypeTags.UNDEAD)
                 .add(EntityType.COD)
                 .add(EntityType.IRON_GOLEM)
                 .add(EntityType.SALMON)
-                .add(EntityType.SKELETON)
-                .add(EntityType.SKELETON_HORSE)
                 .add(EntityType.SNOW_GOLEM)
-                .add(EntityType.STRAY)
                 .add(EntityType.TADPOLE)
-                .add(EntityType.TROPICAL_FISH)
-                .add(EntityType.WITHER)
-                .add(EntityType.WITHER_SKELETON)
-                .add(EntityType.ZOMBIE)
-                .add(EntityType.ZOMBIE_HORSE);
+                .add(EntityType.TROPICAL_FISH);
 
         tags.tag(NorthstarEntityTags.ROCKET_PASSENGER_BLACKLIST)
                 .add(AllEntityTypes.SEAT.get())
