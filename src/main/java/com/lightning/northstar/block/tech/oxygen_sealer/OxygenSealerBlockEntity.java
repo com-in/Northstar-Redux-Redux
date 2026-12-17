@@ -93,7 +93,9 @@ public class OxygenSealerBlockEntity extends KineticBlockEntity implements IHave
             level.northstar$oxygen().enqueueUpdates(sealer.getUpdatedBlocks());
         }
 
-        if (sealer.hasLeak()) {
+        // An empty published area is not a working seal (initial scan or blocked outlet).
+        if (sealer.getSealedBlockCount() == 0) {
+            drain = 0;
             sealer.renderLeakPath(level);
             active = false;
             return;
@@ -179,7 +181,7 @@ public class OxygenSealerBlockEntity extends KineticBlockEntity implements IHave
         }
         NorthstarLang.addTankTooltip(tooltip, tank.getPrimaryHandler());
 
-        if (!active && !sealer.hasLeak()) {
+        if (!active && sealer.getSealedBlockCount() > 0) {
             NorthstarLang.translate("gui.oxygen_sealer.no_oxygen")
                     .style(ChatFormatting.RED)
                     .forGoggles(tooltip);

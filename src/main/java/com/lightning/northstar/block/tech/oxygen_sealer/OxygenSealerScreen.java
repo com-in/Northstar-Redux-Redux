@@ -79,7 +79,11 @@ public class OxygenSealerScreen extends AbstractSimiScreen {
 
         int maximumSealed = NorthstarConfigs.server().oxygenSealerMaxContraptionSealed.get();
 
-        MutableComponent line1 = sealer.sealer.hasLeak() ?
+        MutableComponent line1 = sealer.sealer.isOutletBlocked() ?
+                Component.translatable("northstar.gui.goggles.sealer.outlet_blocked").withStyle(ChatFormatting.RED) :
+                !sealer.sealer.hasLeak() && sealer.sealer.getSealedBlockCount() == 0 ?
+                Component.translatable("northstar.gui.goggles.sealer.sealing").withStyle(ChatFormatting.GOLD) :
+                sealer.sealer.hasLeak() ?
                 Component.translatable("northstar.gui.goggles.sealer.area_too_big").withStyle(ChatFormatting.RED) :
                 Component.translatable("northstar.generic.status").append(sealer.active ?
                         Component.translatable("northstar.gui.oxygen_sealer.sealed").withStyle(ChatFormatting.GREEN) :

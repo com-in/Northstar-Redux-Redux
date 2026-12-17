@@ -34,7 +34,9 @@ public class MovingOxygenSealer implements NorthstarOxygen.Provider {
         sealer.processSeal(context.contraption.getContraptionWorld(), context.localPos, Direction.UP,
                 NorthstarConfigs.server().oxygenSealerMaxContraptionSealed.get());
 
-        if (sealer.hasLeak()) {
+        // An empty published area is not a working seal (initial scan or blocked outlet).
+        if (sealer.getSealedBlockCount() == 0) {
+            drain = 0;
             if (showLeak)
                 sealer.renderLeakPath(context.contraption.entity.level(), context.contraption.entity);
             active = false;

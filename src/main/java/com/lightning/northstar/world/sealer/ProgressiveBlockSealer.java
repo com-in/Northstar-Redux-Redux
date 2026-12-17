@@ -49,6 +49,7 @@ public class ProgressiveBlockSealer {
     private final MutableAABB sealedBounds = new MutableAABB();
     private final LongList updatedBlocks = new LongArrayList();
     private boolean hasLeak;
+    private boolean outletBlocked;
     private int extraVolume;
 
     private int checkCooldown;
@@ -88,6 +89,7 @@ public class ProgressiveBlockSealer {
         if (originDirection != null) {
             tempPos1.setWithOffset(origin, originDirection);
             if (isFaceOccluded(level, tempPos1, originDirection.getOpposite(), false, mode)) {
+                outletBlocked = true;
                 bounds.zero();
                 onSealComplete(0, START_MARKER);
                 return false;
@@ -183,6 +185,8 @@ public class ProgressiveBlockSealer {
     }
 
     protected void onSealComplete(int maximumSealed, long lastChecked) {
+        if (!visited.isEmpty())
+            outletBlocked = false;
         hasLeak = !queue.isEmpty() || visited.size() > maximumSealed;
         leakPath.clear();
         if (hasLeak) {
@@ -285,7 +289,9 @@ public class ProgressiveBlockSealer {
     }
 
     public void addToGoggleTooltip(List<Component> tooltip, int maximumSealed, boolean isPlayerSneaking) {
-        if (hasLeak()) {
+        if (outletBlocked) {
+            NorthstarLang.translate("gui.goggles.sealer.outlet_blocked").style(ChatFormatting.RED).forGoggles(tooltip);
+        } else if (hasLeak()) {
             NorthstarLang.translate("gui.goggles.sealer.area_too_big")
                     .style(ChatFormatting.DARK_RED)
                     .forGoggles(tooltip);
@@ -359,6 +365,10 @@ public class ProgressiveBlockSealer {
 
     public LongList getUpdatedBlocks() {
         return updatedBlocks;
+    }
+
+    public boolean isOutletBlocked() {
+        return outletBlocked;
     }
 
     public boolean hasLeak() {
