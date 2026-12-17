@@ -15,18 +15,19 @@ public class OxygenSealerMovementBehaviour implements MovementBehaviour {
     @Override
     public void stopMoving(MovementContext context) {
         if (context.temporaryData instanceof MovingOxygenSealer sealer) {
-            context.world.northstar$oxygen().unregisterSealer(sealer);
+            sealer.owner.northstar$oxygen().unregisterSealer(sealer);
             context.temporaryData = null;
         }
     }
 
     @Override
     public void tick(MovementContext context) {
-        if (context.temporaryData instanceof MovingOxygenSealer sealer) {
+        if (context.temporaryData instanceof MovingOxygenSealer sealer && sealer.owner == context.world && sealer.contraption == context.contraption) {
             sealer.tick(context);
         } else {
             // we cannot rely on startMoving() because it is called unreliably by trains due to dimensional carriages
-            MovingOxygenSealer sealer = new MovingOxygenSealer(context.contraption);
+            stopMoving(context);
+            MovingOxygenSealer sealer = new MovingOxygenSealer(context.world, context.contraption);
             context.temporaryData = sealer;
             context.world.northstar$oxygen().registerSealer(sealer);
             sealer.tick(context);
