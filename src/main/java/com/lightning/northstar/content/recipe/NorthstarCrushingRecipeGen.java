@@ -3,6 +3,7 @@ package com.lightning.northstar.content.recipe;
 import com.lightning.northstar.Northstar;
 import com.lightning.northstar.content.NorthstarBlocks;
 import com.lightning.northstar.content.NorthstarItems;
+import com.lightning.northstar.data.ModCompat;
 import com.simibubi.create.api.data.recipe.CrushingRecipeGen;
 import com.simibubi.create.content.decoration.palettes.AllPaletteStoneTypes;
 import net.minecraft.core.HolderLookup;
@@ -31,6 +32,7 @@ public class NorthstarCrushingRecipeGen extends CrushingRecipeGen {
 
     LIMESTONE = create(() -> AllPaletteStoneTypes.LIMESTONE.baseBlock.get(),
             b -> b.duration(800)
+                    .whenModMissing(ModCompat.TFMG.getModId())
                     .output(0.5f, NorthstarItems.RUTILE_CONCENTRATE, 2)),
 
     MARS_GRAVEL = create(() -> NorthstarBlocks.MARS_GRAVEL,
