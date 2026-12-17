@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -86,6 +87,9 @@ public class CraterFeature extends Feature<CraterConfig> {
 
     protected boolean placeColumnBelow(CraterConfig pConfig, WorldGenLevel pLevel, RandomSource pRandom, int pMaxY, int pMinY, BlockPos.MutableBlockPos pPos) {
         BlockState blockstate = pConfig.blockProvider().getState(pRandom, pPos);
+        // Do not replace a solid cave ceiling with an unsupported gravity block during decoration.
+        if (blockstate.getBlock() instanceof FallingBlock && FallingBlock.isFree(pLevel.getBlockState(pPos.below())))
+            return false;
         if (pLevel.getBlockState(pPos) == Blocks.AIR.defaultBlockState()) {
             return false;
         }
